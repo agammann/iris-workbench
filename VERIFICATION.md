@@ -1,5 +1,11 @@
 # Verification record
 
+## December 4, 2026 container pin refresh
+
+The vendor registry no longer resolves the v1.0.8 image index `sha256:46aa3c430d4bdf9742ba4fde33b17dbbc76a73a41f6efd10594118eaab63ff14`. Its official `2026.2` tag currently resolves to replacement index `sha256:21f38b76d94ab8aeed837c89450c780f81a7b5e6ce127d7e01e544812c3bcc15`, which lists Linux amd64 and arm64. The amd64 image pulled by digest and reports IRIS Community `2026.2.0.221.0com`; its image refresh suffix advanced from `-33` to `-36`.
+
+On Windows with Node 24.22.3 and pnpm 11.19.0, the frozen install, pinned specification download, production build, 88 Node tests, six static Worker tests and dependency audit passed. A fresh disposable Linux amd64 container using the replacement digest passed setup and the live configured sign-in/read check, including authentication rejection, session cookie, exact demo response, runtime logs and sign-out. The owned container and private state were removed afterward. The exact committed source ZIP, manifest and checksums passed independent extraction with WSL Python; the extracted Windows consumer then completed a frozen install, pinned specification download, build, 88 Node tests and six static Worker tests. No arm64 runtime was tested. Pull request CI remains a separate gate.
+
 ## November 24, 2026 container pin refresh
 
 The vendor registry could no longer resolve the September digest. Its official `2026.2` tag resolved to the replacement image index `sha256:46aa3c430d4bdf9742ba4fde33b17dbbc76a73a41f6efd10594118eaab63ff14`. The index lists Linux amd64 and arm64. The amd64 image pulled by digest and reported IRIS Community `2026.2.0.221.0com`, the same build as the previous pin.

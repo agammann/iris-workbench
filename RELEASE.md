@@ -1,3 +1,9 @@
+# Release 1.0.9
+
+Fresh local setup now uses the current InterSystems IRIS Community 2026.2 image index pinned by digest. The v1.0.8 pin is no longer available from the vendor registry. The replacement reports the same IRIS Community `2026.2.0.221.0com` platform version. Windows local verification exercised fresh setup, configured sign-in, authenticated reads, runtime logs and sign-out against its Linux amd64 image. The [v1.0.9 source archive](https://github.com/agammann/iris-workbench/releases/tag/v1.0.9) records the replacement pin. Existing configured instances are unchanged; follow the [upgrade and recovery instructions](README.md#upgrade-recovery-and-support).
+
+## Historical 1.0.8 delivery
+
 # Release 1.0.8
 
 Fresh local setup uses the verified InterSystems IRIS Community 2026.2 Build 221 image digest. The previous pin could no longer be pulled by CI. Linux amd64 live verification exercised fresh setup, configured sign-in, authenticated reads, runtime logs and sign-out. The [v1.0.8 source archive](https://github.com/agammann/iris-workbench/releases/tag/v1.0.8) records the new pin in its manifest. Follow the [upgrade and recovery instructions](README.md#upgrade-recovery-and-support) to reuse a configured instance.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.9
+
+- Refresh the pinned IRIS Community 2026.2 image after the vendor removed the v1.0.8 digest. Verify fresh setup and the live connection against the replacement Linux amd64 image.
+- Update the versioned source download, checksum instructions and source manifest pin.
+
 ## 1.0.8
 
 - Restore fresh local setup with the verified InterSystems IRIS Community 2026.2 Build 221 image digest. The source manifest records the same pin.
