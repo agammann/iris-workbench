@@ -15,8 +15,8 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       '@tabler/icons-react':
-        specifier: 3.53.0
-        version: 3.53.0(react@19.3.1)
+        specifier: 3.55.0
+        version: 3.55.0(react@19.3.1)
       '@vitejs/plugin-react':
         specifier: 6.3.0
         version: 6.3.0(vite@8.4.0)
@@ -145,13 +145,13 @@ packages:
   '@rolldown/pluginutils@1.1.1':
     resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
 
-  '@tabler/icons-react@3.53.0':
-    resolution: {integrity: sha512-uaj3Pne8ULNIOhYYHCX1kK6q1AVzxB2qCoyRnb67Q36YTA+1ctSmrrzZS/VptG/OQWOsXYz4prA7lQMTG2llcw==}
+  '@tabler/icons-react@3.55.0':
+    resolution: {integrity: sha512-TP9yU6JrXBeVbgf3u7nqBR9qKZCetn+alXJFd+JU7KmNVefabQbnmVLzsvXnM0FTFP/a7P35jZQUN+QTLALdfw==}
     peerDependencies:
       react: '>= 16'
 
-  '@tabler/icons@3.53.0':
-    resolution: {integrity: sha512-7V77PESErZob7+Ie4ibDs9tjRoMmZyjr3RpxRK3KLJejwggzxrkhVunbQ7xGYewjwdUyPc6dHpMvvft0prkkzQ==}
+  '@tabler/icons@3.55.0':
+    resolution: {integrity: sha512-ngGMQcduaI9os/6YY7tcWaJamGBNSwZXdpPtfuqw+zV42//tb1JFMZNqJoFeXnLQU9EwHqX9UfR9vxUodNKZkg==}
 
   '@vitejs/plugin-react@6.3.0':
     resolution: {integrity: sha512-H9E955aVvD2F4zNHCw4eIZbIfF6xKldlh7MNu+hSU7xwQzh65lI/N+CJWqmfhi0PEjDXIt/H7T7J/4wU63KJiw==}
@@ -411,12 +411,12 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.1': {}
 
-  '@tabler/icons-react@3.53.0(react@19.3.1)':
+  '@tabler/icons-react@3.55.0(react@19.3.1)':
     dependencies:
-      '@tabler/icons': 3.53.0
+      '@tabler/icons': 3.55.0
       react: 19.3.1
 
-  '@tabler/icons@3.53.0': {}
+  '@tabler/icons@3.55.0': {}
 
   '@vitejs/plugin-react@6.3.0(vite@8.4.0)':
     dependencies:
