@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.10
+
+- Restore fresh setup with the current official IRIS Community 2026.2 Build 221 image digest. The source manifest records the same digest.
+- Keep sample log inspection in context and clarify first-run setup.
+
 ## 1.0.9
 
 - Refresh the pinned IRIS Community 2026.2 image after the vendor removed the v1.0.8 digest. Verify fresh setup and the live connection against the replacement Linux amd64 image.
