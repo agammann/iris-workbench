@@ -524,6 +524,12 @@ tbody tr.selected {
 .inspector-section p {
   font-size: 16px;
 }
+.sample-inspection {
+  scroll-margin-block: 12px;
+}
+.sample-inspection p {
+  margin: 8px 0 0;
+}
 .inspector-actions {
   display: flex;
   gap: 10px;

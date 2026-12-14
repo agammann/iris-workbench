@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useState, useRef } from "react";
 import { api, logRows, read, rowsOf } from "./api";
 import { sampleEvents } from "./resources";
 import {
@@ -12,16 +12,45 @@ import {
   IconExternalLink,
 } from "./components";
 import { IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
+
+function SampleInspection({ disconnected, onInspect }) {
+  const [attempts, setAttempts] = useState(0);
+  const action = useRef(null);
+  useLayoutEffect(() => {
+    if (attempts) action.current.scrollIntoView({ block: "nearest" });
+  }, [attempts]);
+
+  return (
+    <div className="sample-inspection" ref={action}>
+      <Button
+        primary
+        icon={IconExternalLink}
+        aria-describedby={attempts ? "inspection-hint" : undefined}
+        onClick={disconnected ? () => setAttempts((n) => n + 1) : onInspect}
+      >
+        Inspect application
+      </Button>
+      {disconnected && (
+        <p id="inspection-hint" role="status">
+          {attempts > 0 &&
+            "This event is fictional. Choose Connect to sign in to IRIS and inspect live applications."}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function Logs({
   sample,
+  disconnected,
   onNavigate,
   initialFilter = "",
   initialSource = "messages",
 }) {
   const [source, setSource] = useState(initialSource),
     [query, setQuery] = useState(initialFilter),
-    [rows, setRows] = useState([]),
-    [selected, setSelected] = useState(null),
+    [rows, setRows] = useState(sample ? sampleEvents : []),
+    [picked, setPicked] = useState(null),
     [error, setError] = useState(null),
     [busy, setBusy] = useState(false),
     [at, setAt] = useState(""),
@@ -66,12 +95,7 @@ export default function Logs({
     setNote("");
     setNextCursor(null);
     try {
-      if (sample) {
-        setRows(sampleEvents);
-        setSelected(sampleEvents[0]);
-        setAt("");
-        return;
-      }
+      if (sample) return;
       if (source === "journal" && !file) {
         setRows([]);
         return;
@@ -90,7 +114,7 @@ export default function Logs({
       const next = logRows(r.data, source);
       if (request !== requestNumber.current) return;
       setRows(next);
-      setSelected(next[0] || null);
+      setPicked(null);
       setAt(r.at);
       setNextCursor(r.data?.nextCursor || null);
       setNote(
@@ -103,7 +127,7 @@ export default function Logs({
       if (request !== requestNumber.current) return;
       setError(e);
       setRows([]);
-      setSelected(null);
+      setPicked(null);
     } finally {
       if (request === requestNumber.current) setBusy(false);
     }
@@ -139,8 +163,10 @@ export default function Logs({
       JSON.stringify(r).toLowerCase().includes(query.toLowerCase()) &&
       (!sample || range !== "5" || r.Time >= "18:37:00"),
   );
+  const eventLabel = filtered.length === 1 ? "event" : "events";
+  const selected = filtered.includes(picked) ? picked : filtered[0];
   const app = selected?.sample
-    ? "/api/orders"
+    ? selected.raw.Application
     : String(
         selected?.raw?.EventData ||
           selected?.raw?.Description ||
@@ -300,7 +326,7 @@ export default function Logs({
           rows={filtered}
           columns={["Time", "Source", "Event", "State"]}
           selected={selected?.id}
-          onSelect={setSelected}
+          onSelect={setPicked}
           empty={
             busy
               ? "Reading events from IRIS…"
@@ -310,22 +336,22 @@ export default function Logs({
           }
           footer={
             sample
-              ? `Showing ${filtered.length} sample events`
-              : `${filtered.length} events${at ? " · Updated " + new Date(at).toLocaleTimeString() : ""}${note ? " · " + note : ""}`
+              ? `Showing ${filtered.length} sample ${eventLabel}`
+              : `${filtered.length} ${eventLabel}${at ? " · Updated " + new Date(at).toLocaleTimeString() : ""}${note ? " · " + note : ""}`
           }
         />
       </div>
       <aside className="inspector">
         <h2>
           {selected?.sample
-            ? "Application disabled"
+            ? selected.Event
             : selected
               ? selected.raw.Event || selected.raw.Name || "Event details"
               : "Event details"}
         </h2>
         <p className="muted">
           {selected?.sample
-            ? "September 14, 2026  18:42:11"
+            ? `September 14, 2026  ${selected.Time}`
             : selected?.raw.TimeStamp ||
               selected?.raw.LogDatetime ||
               selected?.Time ||
@@ -338,43 +364,34 @@ export default function Logs({
             <>
               <div className="inspector-section">
                 <dl className="details">
-                  <dt>Application</dt>
-                  <dd>
-                    <code>/api/orders</code>
-                  </dd>
-                  <dt>Namespace</dt>
-                  <dd>
-                    <code>USER</code>
-                  </dd>
+                  {app && (
+                    <>
+                      <dt>Application</dt>
+                      <dd><code>{app}</code></dd>
+                      <dt>Namespace</dt>
+                      <dd><code>{selected.raw.Namespace}</code></dd>
+                    </>
+                  )}
                   <dt>Source</dt>
-                  <dd>Web application</dd>
-                  <dt>Current state</dt>
+                  <dd>{selected.Source}</dd>
+                  <dt>Event state</dt>
                   <dd>
-                    <Status value="Disabled" />
+                    <Status value={selected.State} />
                   </dd>
                 </dl>
               </div>
-              <div className="inspector-section">
-                <p>
-                  Requests cannot reach this application while it is disabled.
-                </p>
-                <Button
-                  primary
-                  icon={IconExternalLink}
-                  onClick={() => onNavigate("Apps", "/api/orders")}
-                >
-                  Inspect application
-                </Button>
-              </div>
-              <div className="inspector-section">
-                <h3>Next step</h3>
-                <p className="muted">
-                  Review configuration before changing the enabled state.
-                </p>
-                <p className="muted">
-                  Connect to live data to review actual configuration changes.
-                </p>
-              </div>
+              {app && (
+                <div className="inspector-section">
+                  {selected.State === "Disabled" && (
+                    <p>Requests cannot reach this application while it is disabled.</p>
+                  )}
+                  <SampleInspection
+                    key={selected.id}
+                    disconnected={disconnected}
+                    onInspect={() => onNavigate("Apps", app)}
+                  />
+                </div>
+              )}
             </>
           ) : (
             <>

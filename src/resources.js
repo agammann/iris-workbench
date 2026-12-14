@@ -299,18 +299,21 @@ export const titles = {
   ],
 };
 export const sampleEvents = [
-  ["18:42:11", "Web application", "/api/orders disabled", "Disabled"],
+  [
+    "18:42:11", "Web application", "/api/orders disabled", "Disabled",
+    { Application: "/api/orders", Namespace: "USER" },
+  ],
   ["18:40:02", "Security", "Configuration updated", "Info"],
   ["18:38:45", "Task", "Nightly export finished", "Complete"],
   ["18:35:08", "System", "Journal switched", "Info"],
   ["18:32:16", "Security", "Login succeeded", "Info"],
   ["18:31:55", "Task", "Queue check finished", "Complete"],
-].map(([Time, Source, Event, State], i) => ({
+].map(([Time, Source, Event, State, metadata], i) => ({
   id: String(i),
   Time,
   Source,
   Event,
   State,
-  raw: { Application: "/api/orders", Namespace: "USER", Source, State },
+  raw: { Source, State, ...metadata },
   sample: true,
 }));

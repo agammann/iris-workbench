@@ -18,6 +18,7 @@ export function App() {
   const [session, setSession] = useState(null),
     [schema, setSchema] = useState(null),
     [section, setSection] = useState("Logs"),
+    [sampleHint, setSampleHint] = useState(false),
     [sample, setSample] = useState(false),
     [error, setError] = useState(null),
     [busy, setBusy] = useState(false),
@@ -64,11 +65,16 @@ export function App() {
     setConnection(false);
   }
   function navigate(next, name = "", source = "audit") {
+    setSearch("");
+    if (sample && !ready && !sampleOnly && next !== "Logs") {
+      setSampleHint(true);
+      return;
+    }
+    setSampleHint(false);
     if (sample && next !== "Logs") setSample(false);
     setSection(next);
     setFocus(name);
     setLogSource(source);
-    setSearch("");
   }
   const [heading, subtitle] = titles[section];
   const sampleOnly = session?.sampleOnly === true;
@@ -133,6 +139,7 @@ export function App() {
           disabled={sampleOnly}
           onChange={(e) => {
             if (sampleOnly) return;
+            setSampleHint(false);
             setSample(e.target.value === "sample");
             setSection("Logs");
             setFocus("");
@@ -171,7 +178,11 @@ export function App() {
         <>
           <div className="content-heading">
             <h1>{heading}</h1>
-            <p>{subtitle}</p>
+            <p role="status">
+              {sampleHint && sample && !ready && !sampleOnly
+                ? "These events are fictional. Connect to IRIS to inspect live applications."
+                : subtitle}
+            </p>
           </div>
           <main className="workspace">
             {sampleOnly && section !== "Logs" ? (
@@ -183,10 +194,12 @@ export function App() {
               </div>
             ) : section === "Logs" ? (
               <Logs
+                key={showSample ? "sample" : "live"}
+                disconnected={sample && !ready && !sampleOnly}
                 sample={showSample}
                 onNavigate={navigate}
                 initialFilter={focus}
-                initialSource={logSource}
+                initialSource={showSample ? "messages" : logSource}
               />
             ) : section === "Workspace" ? (
               <Workspace session={session} onNavigate={navigate} />
@@ -249,7 +262,7 @@ export function App() {
               Read the state, review the change, then verify it from the
               instance.
             </p>
-            <Button onClick={() => setSample(true)}>
+            <Button onClick={() => { navigate("Logs", "", "messages"); setSample(true); }}>
               Explore the design sample
             </Button>
           </div>

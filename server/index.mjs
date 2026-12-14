@@ -11,9 +11,13 @@ import {
 import { adminRequest, irisOrigin } from "./connection.mjs";
 import { readPrivateJson } from "./private-state.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const spec = JSON.parse(
-  fs.readFileSync(path.join(root, "server/spec.json"), "utf8"),
-);
+let spec;
+try {
+  spec = JSON.parse(fs.readFileSync(path.join(root, "server/spec.json"), "utf8"));
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+  throw new Error("Missing server/spec.json. Run node scripts/fetch-spec.mjs from the repository root.");
+}
 // The verified 2026.2 implementation names this field ServerDefinition.
 const oauthFields = spec.components.schemas.OAuth2Client.properties;
 oauthFields.ServerDefinition = oauthFields.OAuth2ServerDefinition;

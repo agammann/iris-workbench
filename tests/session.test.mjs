@@ -296,3 +296,13 @@ test("a null polling result is a protocol error rather than a property-access er
   assert.match(logs.body.error, /null JSON data/);
   assert.doesNotMatch(logs.body.error, /Cannot read properties|State/);
 });
+
+test("missing API specification points to the setup command", async (t) => {
+  const read = fs.readFileSync;
+  t.mock.method(fs, "readFileSync", (file, ...args) => {
+    if (file === path.resolve(import.meta.dirname, "../server/spec.json"))
+      throw Object.assign(new Error("missing"), { code: "ENOENT" });
+    return read(file, ...args);
+  });
+  await assert.rejects(portal(t), /Missing server\/spec\.json.*node scripts\/fetch-spec\.mjs/);
+});
