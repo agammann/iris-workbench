@@ -2,6 +2,8 @@
 
 A local management portal for InterSystems IRIS. Inspect applications, follow events, review a change, and verify the result from the instance.
 
+[View the six-event sample](docs/sample.md) without installing Workbench or connecting to IRIS.
+
 Run the Node backend on your own computer to connect to IRIS. A static preview build shows the fictional design sample; it cannot accept IRIS credentials, connect to your instance or perform live management operations.
 
 Built for the [InterSystems management portal contest](https://community.intersystems.com/post/intersystems-programming-contest-build-your-own-management-portal). Read the [project idea](IDEA.md), [demonstration](DEMO.md), [log coverage](LOGS.md), [verification record](VERIFICATION.md), and [design QA](design-qa.md).
