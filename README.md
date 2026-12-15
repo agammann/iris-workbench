@@ -86,6 +86,8 @@ export IRIS_URL='http://127.0.0.1:52773'
 node server/index.mjs
 ```
 
+To preview Logs without signing in, open [local Workbench](http://127.0.0.1:3411) and choose **Explore the design sample**. The [fictional Logs timeline](docs/sample.md) shows **Nightly export finished** at `18:38:45` with state **Complete**.
+
 Set `IRIS_URL` to the origin of that web server, including its web port: for example `http://127.0.0.1:52773` or `https://iris.example.com`. Plain HTTP is limited to numeric loopback addresses (`127.0.0.1` or `[::1]`); use a numeric address instead of `localhost` for a local HTTP instance. Do not append `/api/admin`, `/csp/sys` or another path, and do not use the IRIS superserver port (commonly 1972). Workbench adds the API paths itself. Set the environment variables in the same terminal **before** starting Node; restart the backend after changing them.
 
 Open [IRIS Workbench](http://127.0.0.1:3411). Enter an existing IRIS username and password in the connection form. The password remains in server memory for a one hour session and is never returned to the client. Sign out to remove the session. For a remote instance use HTTPS; the server rejects remote plaintext connections.
