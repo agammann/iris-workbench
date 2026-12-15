@@ -16,7 +16,10 @@ try {
   spec = JSON.parse(fs.readFileSync(path.join(root, "server/spec.json"), "utf8"));
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
-  throw new Error("Missing server/spec.json. Run node scripts/fetch-spec.mjs from the repository root.");
+  const message = "Missing server/spec.json. Run node scripts/fetch-spec.mjs from the repository root.";
+  if (!import.meta.main) throw new Error(message);
+  console.error(message);
+  process.exit(1);
 }
 // The verified 2026.2 implementation names this field ServerDefinition.
 const oauthFields = spec.components.schemas.OAuth2Client.properties;

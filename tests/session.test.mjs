@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import http from "node:http";
 import { Readable } from "node:stream";
 import fs from "node:fs";
@@ -295,6 +296,29 @@ test("a null polling result is a protocol error rather than a property-access er
   assert.equal(logs.status, 502);
   assert.match(logs.body.error, /null JSON data/);
   assert.doesNotMatch(logs.body.error, /Cannot read properties|State/);
+});
+
+test("server CLI gives one recovery line only for a missing specification", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "workbench-start-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const server = path.join(root, "server");
+  fs.cpSync(path.resolve(import.meta.dirname, "../server"), server, {
+    recursive: true,
+    filter: (file) => file.endsWith(".mjs") || file === path.resolve(import.meta.dirname, "../server"),
+  });
+  const start = () => spawnSync(process.execPath, ["server/index.mjs"], {
+    cwd: root, encoding: "utf8", timeout: 5000,
+  });
+  const missing = start();
+  assert.equal(missing.status, 1);
+  assert.equal(missing.stdout, "");
+  assert.equal(missing.stderr, "Missing server/spec.json. Run node scripts/fetch-spec.mjs from the repository root.\n");
+
+  fs.writeFileSync(path.join(server, "spec.json"), "{");
+  const malformed = start();
+  assert.equal(malformed.status, 1);
+  assert.match(malformed.stderr, /SyntaxError/);
+  assert.doesNotMatch(malformed.stderr, /fetch-spec/);
 });
 
 test("missing API specification points to the setup command", async (t) => {
