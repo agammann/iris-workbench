@@ -172,6 +172,7 @@ For help, use the [issue tracker](https://github.com/agammann/iris-workbench/iss
 Keep the backend running on port 3411, then run `pnpm dev` for the Vite frontend at [port 5173](http://127.0.0.1:5173). Vite proxies the portal API to the backend. The production command `node server/index.mjs` serves the built client and backend together. Ports bind to loopback by default.
 
 ```powershell
+node scripts/fetch-spec.mjs
 pnpm test
 pnpm run build
 pnpm run test:sites
