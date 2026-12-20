@@ -50,6 +50,15 @@ test("only the web application matches its path and offers inspection", () => {
     assert.ok(details.includes(value), value);
 });
 
+test("sample filters match timeline values, not keys or inspector metadata", () => {
+  for (const query of ["raw", "sample", "true", "Source", "USER"])
+    assert.match(renderLogs(query), /Showing 0 sample events</, query);
+  assert.match(renderLogs("18:38"), /Showing 1 sample event</);
+  assert.match(renderLogs("sEcUrItY"), /Showing 2 sample events</);
+  assert.match(renderLogs("complete"), /Showing 2 sample events</);
+  assert.match(renderLogs(""), /Showing 6 sample events</);
+});
+
 test("no matching event leaves no stale details or action", () => {
   const html = inspector("nonexistent fixture");
   assert.match(html, /Select an event/);

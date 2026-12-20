@@ -13,6 +13,8 @@ import {
 } from "./components";
 import { IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
 
+const eventColumns = ["Time", "Source", "Event", "State"];
+
 function SampleInspection({ disconnected, onInspect }) {
   const [attempts, setAttempts] = useState(0);
   const action = useRef(null);
@@ -158,11 +160,14 @@ export default function Logs({
       setPage(1);
     }
   }, [initialFilter, initialSource]);
-  const filtered = rows.filter(
-    (r) =>
-      JSON.stringify(r).toLowerCase().includes(query.toLowerCase()) &&
-      (!sample || range !== "5" || r.Time >= "18:37:00"),
-  );
+  const search = query.toLowerCase();
+  const filtered = rows.filter((r) => {
+    if (!sample) return JSON.stringify(r).toLowerCase().includes(search);
+    return (
+      (range !== "5" || r.Time >= "18:37:00") &&
+      eventColumns.some((key) => r[key].toLowerCase().includes(search))
+    );
+  });
   const eventLabel = filtered.length === 1 ? "event" : "events";
   const selected = filtered.includes(picked) ? picked : filtered[0];
   const app = selected?.sample
@@ -324,7 +329,7 @@ export default function Logs({
         <ErrorBox error={error} />
         <Table
           rows={filtered}
-          columns={["Time", "Source", "Event", "State"]}
+          columns={eventColumns}
           selected={selected?.id}
           onSelect={setPicked}
           empty={
