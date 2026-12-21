@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.11
+
+- Search only the visible Time, Source, Event and State values in the fictional Logs timeline.
+- Show one recovery line when the server CLI cannot find `server/spec.json`. Malformed JSON still reports a parse error.
+- Resolve each `allOf` component once and keep editor fields declared alongside it.
+
 ## 1.0.10
 
 - Restore fresh setup with the current official IRIS Community 2026.2 Build 221 image digest. The source manifest records the same digest.

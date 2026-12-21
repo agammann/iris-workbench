@@ -40,15 +40,17 @@ export function resolve(s, schema) {
       s,
       schema.$ref.split("/").reduce((v, k) => (k === "#" ? v : v?.[k]), s),
     );
-  if (schema.allOf)
-    return schema.allOf.reduce((r, v) => {
+  if (schema.allOf) {
+    const { allOf, ...fields } = schema;
+    return allOf.reduce((r, v) => {
       const part = resolve(s, v);
       return {
         ...r,
         ...part,
         properties: { ...r.properties, ...part.properties },
       };
-    }, {});
+    }, fields);
+  }
   return schema;
 }
 export function bodySchema(s, path, method) {

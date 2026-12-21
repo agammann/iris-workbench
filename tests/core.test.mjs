@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { resolve } from "../src/api.js";
 import {
   redact,
   safePath,
@@ -65,4 +66,23 @@ test("both observed and documented error envelopes normalize", () => {
   assert.equal(errorsOf({ status: { errors: [{ code: 40300 }] } }).length, 1);
   assert.equal(errorsOf({ status: { Errors: ["Denied"] } }).length, 1);
   assert.deepEqual(errorsOf({ result: [] }), []);
+});
+
+test("allOf keeps local fields and resolves each component once", () => {
+  let reads = 0;
+  const schemas = {
+    get Base() {
+      reads++;
+      return { properties: { Name: { type: "string" } } };
+    },
+  };
+  const shape = resolve({ components: { schemas } }, {
+    allOf: [{ $ref: "#/components/schemas/Base" }],
+    properties: { Enabled: { type: "boolean" } },
+  });
+  assert.equal(reads, 1);
+  assert.deepEqual(shape.properties, {
+    Name: { type: "string" },
+    Enabled: { type: "boolean" },
+  });
 });

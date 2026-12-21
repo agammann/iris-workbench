@@ -146,7 +146,7 @@ const publish = async ({ github, context, core }) => {
   const notes = changelog.split(heading)[1].split('\n## ')[0].trim();
   const body =
     notes +
-    '\n\nDownload the source ZIP and verify SHA256SUMS. The manifest records its source commit/tree and pinned image/specification. Node.js 24.19.0+, pnpm 11.19.0 and Docker Linux containers are required for a fresh live instance. The source includes the MIT license and frozen lockfile. Windows 11 x64 with the pinned IRIS Community 2026.2 image and Chrome/Edge is the verified live configuration. The design sample is fictional; the Node backend is required for live mode. No LLM or provider API key is needed.\n\n' +
+    '\n\nDownload the source ZIP and verify SHA256SUMS. The manifest records its source commit/tree and pinned image/specification. Node.js 24.19.0+, pnpm 11.19.0 and Docker Linux containers are required for a fresh live instance. The source includes the MIT license and frozen lockfile. See VERIFICATION.md for historical live checks on Windows 11 x64 with IRIS Community 2026.2 and Chrome/Edge. The design sample is fictional; the Node backend is required for live mode. No LLM or provider API key is needed.\n\n' +
     '[Installation, upgrade and recovery](https://github.com/' +
     owner +
     '/' +

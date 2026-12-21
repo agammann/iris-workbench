@@ -1,3 +1,9 @@
+# Release 1.0.11
+
+The [v1.0.11 source archive](https://github.com/agammann/iris-workbench/releases/tag/v1.0.11) limits fictional Logs searches to visible timeline values. If the API specification is missing, the server CLI prints the command to fetch it. The editor keeps fields declared alongside `allOf` and resolves each component once. The Community image and API specification pins are unchanged.
+
+## Historical 1.0.10 delivery
+
 # Release 1.0.10
 
 The [v1.0.10 source archive](https://github.com/agammann/iris-workbench/releases/tag/v1.0.10) updates sample log inspection and first-run guidance. Fresh setup uses the official InterSystems IRIS Community 2026.2 image refresh 38 because the v1.0.9 digest is unavailable. The platform version remains `2026.2.0.221.0com`. Existing configured instances are unchanged.
