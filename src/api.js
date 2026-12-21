@@ -41,14 +41,14 @@ export function resolve(s, schema) {
       schema.$ref.split("/").reduce((v, k) => (k === "#" ? v : v?.[k]), s),
     );
   if (schema.allOf)
-    return schema.allOf.reduce(
-      (r, v) => ({
+    return schema.allOf.reduce((r, v) => {
+      const part = resolve(s, v);
+      return {
         ...r,
-        ...resolve(s, v),
-        properties: { ...r.properties, ...resolve(s, v).properties },
-      }),
-      {},
-    );
+        ...part,
+        properties: { ...r.properties, ...part.properties },
+      };
+    }, {});
   return schema;
 }
 export function bodySchema(s, path, method) {
