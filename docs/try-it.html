@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logs · IRIS Workbench</title>
+<style>
+* { box-sizing:border-box }
+:root { color-scheme:dark; --bg:#101416; --surface:#151a1d; --line:#313b41; --muted:#abb6c0; --amber:#f5b253; --mono:ui-monospace,"Liberation Mono",monospace }
+body { margin:0; font:16px/1.45 system-ui,sans-serif; color:#e4e8ed; background:var(--bg) }
+header { border-bottom:1px solid var(--line); background:var(--surface) }
+.wrap,main { margin:auto; width:min(1230px,94%) }
+.wrap,.line,.brand,.tools,footer,.scope { display:flex; gap:14px; align-items:center }
+.wrap,.line,footer { justify-content:space-between }
+.wrap { min-height:70px }
+.brand { font-size:21px; letter-spacing:-.6px; gap:10px }
+a { color:inherit; text-underline-offset:4px }
+small,.muted,time { color:var(--muted) }
+small,.label { font-size:14px; font-weight:500 }
+time,code { font-family:var(--mono) }
+h1,h2,p,dl,dd { margin:0 }
+h1,h2 { letter-spacing:-.035em; line-height:1.25 }
+h1 { font-size:38px }
+h2 { font-size:24px; overflow-wrap:anywhere }
+button,input,select { background:#1e252a; color:inherit; padding:10px 14px; border:1px solid #47535d; border-radius:6px; font:inherit; cursor:pointer }
+button { font-weight:500 }
+button:hover,select:hover { background:#30383e }
+:focus-visible { outline:2px solid var(--amber); outline-offset:3px; z-index:1 }
+.title { margin:26px 0 20px; flex-wrap:wrap }
+.title p { margin-top:4px; color:var(--muted) }
+.tools { gap:9px }
+.search { position:relative; flex:1 }
+.search svg { position:absolute; left:13px; top:13px; pointer-events:none }
+input { width:100%; padding-left:42px; background:var(--bg); cursor:text }
+input::placeholder { color:var(--muted) }
+nav { background:var(--surface); border:1px solid var(--line); border-radius:9px; padding:18px 22px }
+nav .line { flex-wrap:wrap; gap:4px }
+#track { display:flex; padding:15px 0 2px }
+.jump { flex:1; min-width:0; border:0; position:relative; display:grid; gap:8px; place-items:center; padding:8px 0; background:transparent; font:16px var(--mono) }
+.jump::before { content:""; position:absolute; height:2px; background:#46525b; left:0; right:0; top:14px }
+.jump:first-child::before { left:50% }
+.jump:last-child::before { right:50% }
+.jump i { width:14px; height:14px; border-radius:50%; background:#97a5b3; border:3px solid var(--surface); position:relative; box-shadow:0 0 0 1px #70808f }
+.jump[aria-pressed=true] { color:var(--amber) }
+.jump[aria-pressed=true] i { background:var(--amber); box-shadow:0 0 0 2px var(--amber) }
+.workspace { display:grid; grid-template-columns:minmax(0,2.1fr) minmax(320px,1fr); margin:20px 0; border:1px solid var(--line); border-radius:9px; background:var(--surface) }
+.head,.event { display:grid; grid-template-columns:95px 1fr 1.6fr 97px; gap:10px; padding:0 18px; align-items:center; text-align:left }
+.head { color:var(--muted); font-size:14px; height:48px; font-weight:600 }
+.event { width:100%; font-weight:400; min-height:68px; background:transparent; border:0; border-radius:0; border-top:1px solid var(--line); cursor:pointer; padding-block:12px; position:relative }
+.event:focus-visible { outline-offset:-3px }
+.event[aria-pressed=true] { background:#332c22; box-shadow:inset 3px 0 var(--amber) }
+.event[aria-pressed=true] time { color:var(--amber) }
+.event strong { font-weight:500 }
+.badge { font-size:14px; font-weight:600; color:#c8d6e6; background:#27313a; padding:4px 10px; border-radius:20px; justify-self:start; display:inline-block }
+.Disabled { color:#ffc7b7; background:#4d2e29 }
+.Complete { color:#8ce2bc; background:#183d33 }
+aside { border-left:1px solid var(--line); padding:24px; min-width:0 }
+aside .label { display:block; color:var(--amber); margin-bottom:12px }
+aside time { display:block; margin-top:8px }
+dl { display:grid; gap:13px; grid-template-columns:auto 1fr; padding:20px 0; margin:20px 0; border-block:1px solid var(--line) }
+dt { color:var(--muted) }
+dd { text-align:right; overflow-wrap:anywhere }
+aside button { width:100%; margin-top:12px }
+#evidence { margin-top:10px }
+#inspect { background:var(--amber); border-color:var(--amber); color:#19150d; font-weight:650 }
+#inspect:hover { background:#ffc874 }
+.scope { flex-wrap:wrap; gap:10px; margin:14px 0 }
+.scope button { font-size:14px; padding:7px 12px }
+#pinInfo { margin-top:13px; color:var(--amber); overflow-wrap:anywhere }
+#empty { padding:28px; border-top:1px solid var(--line) }
+footer { margin:22px 0; color:var(--muted); flex-wrap:wrap }
+footer a { color:#e4e8ed }
+[hidden] { display:none!important }
+.sr { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+@media(max-width:1100px) {
+ .head,.event { grid-template-columns:85px 1fr 1.35fr 92px; gap:6px; padding-inline:12px }
+ aside { padding:18px }
+ .workspace { grid-template-columns:1fr 320px }
+}
+@media(max-width:930px) {
+ .workspace { display:flex; flex-direction:column }
+ aside { order:-1; border-left:0; border-bottom:1px solid var(--line) }
+ dl { margin:12px 0; padding:12px 0; gap:7px }
+ aside .label { margin-bottom:5px }
+ .tools { width:100% }
+ .title { margin:12px 0; gap:10px }
+}
+@media(max-width:650px) {
+ .wrap { min-height:55px }
+ .brand { font-size:18px }
+ .tools { display:grid; grid-template-columns:1fr auto; gap:8px }
+ .search { grid-column:span 2 }
+ input,button,select { min-width:0; padding-block:8px }
+ .search svg { top:11px }
+ nav { padding:10px 12px }
+ #track { padding-top:7px; display:grid; grid-template-columns:repeat(3,1fr); row-gap:5px }
+ .jump { font-size:15px; gap:4px; padding-bottom:3px }
+ .jump:nth-child(4)::before { left:50% }
+ .jump:nth-child(3)::before { right:50% }
+ h1 { font-size:30px }
+ .workspace { margin-top:10px }
+ .head { display:none }
+ .event { grid-template-columns:auto 1fr auto; gap:5px 10px; padding:12px; font-size:16px }
+ .event strong { grid-column:span 2; grid-row:2 }
+ .event .badge { grid-column:3; grid-row:1/3 }
+ .event time,.event .source { font-size:14px }
+ aside { padding:14px }
+ h2 { font-size:21px }
+ .scope { margin:10px 0; gap:7px }
+ footer { justify-content:start }
+}
+@media(max-width:370px) {
+ .event { grid-template-columns:1fr auto }
+ .event strong { grid-column:span 2; grid-row:3 }
+ .event .source { grid-column:1; grid-row:2 }
+ .event .badge { grid-column:2 }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <strong class="brand">
+    <svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#f5b253" stroke-width="2.5" aria-hidden="true">
+      <rect x="2" y="2" width="26" height="26" rx="6"/><path d="M8 21v-8m7 8V7m7 14V11"/>
+    </svg>IRIS Workbench
+  </strong>
+  <a href="https://github.com/agammann/iris-workbench">GitHub</a>
+</div></header>
+<main>
+  <div class="line title">
+    <div><h1>Logs</h1><p>Fictional sample · No IRIS connection</p></div>
+    <div class="tools">
+      <label class="search">
+        <svg width="19" height="19" viewBox="0 0 20 20" stroke="#abb6c0" stroke-width="2" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/>
+        </svg>
+        <input id="query" type="search" aria-label="Filter events" placeholder="Filter events" autocomplete="off" spellcheck="false">
+      </label>
+      <select id="range" aria-label="Time range">
+        <option value="">Last 30 minutes</option>
+        <option value="5">Last 5 minutes</option>
+      </select>
+      <button id="reset">Reset</button>
+    </div>
+  </div>
+  <nav aria-label="Jump to event">
+    <div class="line"><strong>Event timeline</strong><small id="count"></small></div>
+    <div id="track"></div>
+  </nav>
+  <div class="workspace">
+    <section aria-label="Filtered events">
+      <div class="head"><span>Time</span><span>Source</span><span>Event</span><span>State</span></div>
+      <div id="events"></div>
+      <div id="empty" hidden><p>No events match this view.</p><button id="clear">Clear filters</button></div>
+    </section>
+    <aside aria-label="Event details">
+      <span class="label" id="mode">Event details</span>
+      <h2 id="title" tabindex="-1"></h2>
+      <div id="details">
+        <time id="date"></time>
+        <dl id="fields"></dl>
+        <div id="application">
+          <p>Requests cannot reach this application while it is disabled.</p>
+          <p id="evidence" class="muted" hidden>Only this event names the application. The sample has no live configuration or request history.</p>
+          <button id="inspect">Inspect application</button>
+        </div>
+        <button id="pin">Pin for comparison</button>
+      </div>
+      <p id="pinInfo"></p>
+      <button id="unpin" hidden>Remove pin</button>
+    </aside>
+  </div>
+  <div class="scope">
+    <small>Jump to</small>
+    <button id="export">Nightly export</button>
+    <button id="tasks">Both tasks</button>
+    <button id="security">Security events</button>
+  </div>
+  <footer>
+    <span>Pin one event and select another to compare times. No live reads or changes.</span>
+    <a href="https://github.com/agammann/iris-workbench/blob/b3931e4e122cd3e6dab7adad2be8f4aca6adaede/docs/sample.md">Six-event sample</a>
+    <a href="https://github.com/agammann/iris-workbench/blob/b3931e4e122cd3e6dab7adad2be8f4aca6adaede/src/Logs.jsx">Logs source</a>
+  </footer>
+  <div class="sr" id="live" aria-live="polite" aria-atomic="true"></div>
+</main>
+<!-- Sample event data and filter logic from IRIS Workbench.
+MIT License
+
+Copyright (c) 2026 Alexander Ammann
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<script>
+"use strict";
+const sampleEvents = [
+  [
+    "18:42:11", "Web application", "/api/orders disabled", "Disabled",
+    { Application: "/api/orders", Namespace: "USER" },
+  ],
+  ["18:40:02", "Security", "Configuration updated", "Info"],
+  ["18:38:45", "Task", "Nightly export finished", "Complete"],
+  ["18:35:08", "System", "Journal switched", "Info"],
+  ["18:32:16", "Security", "Login succeeded", "Info"],
+  ["18:31:55", "Task", "Queue check finished", "Complete"],
+].map(([Time, Source, Event, State, metadata], i) => ({
+  id: String(i),
+  Time,
+  Source,
+  Event,
+  State,
+  raw: { Source, State, ...metadata },
+  sample: true,
+}));
+
+const get = id => document.getElementById(id);
+const query = get("query"), range = get("range");
+const eventColumns = ["Time","Source","Event","State"];
+let picked = null, pinned = null, inspecting = false;
+
+function item(tag, text, cls="") {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  el.className = cls;
+  return el;
+}
+
+function seconds(row) {
+  const [h,m,s] = row.Time.split(":").map(Number);
+  return h*3600 + m*60 + s;
+}
+
+function comparison(row) {
+  if (!pinned) return "";
+  const label = "Pinned · " + pinned.Event + " at " + pinned.Time + ". ";
+  if (!row || row === pinned) return label + "Select another event to compare times.";
+  const gap = Math.abs(seconds(row)-seconds(pinned));
+  return label + "Selected event is " + Math.floor(gap/60) + " min " + gap%60 +
+    " sec " + (row.Time < pinned.Time ? "earlier." : "later.");
+}
+
+function badge(state) {
+  return item("span",state,"badge "+state);
+}
+
+function showDetails(row) {
+  const app = row?.raw.Application;
+  get("mode").textContent = inspecting ? "Application in the sample log" : "Event details";
+  get("title").textContent = inspecting ? app : row ? row.Event : "No event selected";
+  get("evidence").hidden = !inspecting;
+  get("details").hidden = !row;
+  get("fields").replaceChildren();
+  get("application").hidden = !app;
+  get("pinInfo").textContent = comparison(row);
+  get("unpin").hidden = !pinned;
+  get("pin").hidden = !row || pinned === row;
+  get("pin").textContent = pinned ? "Replace pin" : "Pin for comparison";
+  if (!row) return;
+  get("date").textContent = "September 14, 2026 · " + row.Time;
+  function field(label, value) {
+    const dd = item("dd","");
+    dd.append(value);
+    get("fields").append(item("dt",label),dd);
+  }
+  if (app) {
+    if (inspecting) field("Evidence",row.Event);
+    else field("Application",item("code",app));
+    field("Namespace",item("code",row.raw.Namespace));
+    get("inspect").textContent = inspecting ? "Return to timeline" : "Inspect application";
+  }
+  field("Source",row.Source);
+  field("Event state",badge(row.State));
+  get("pin").onclick = () => {
+    pinned = row;
+    render();
+    get("unpin").focus();
+  };
+}
+
+// Match only visible timeline fields, using the fixed sample cutoff in Logs.jsx.
+function render() {
+  const search = query.value.toLowerCase();
+  const filtered = sampleEvents.filter(r =>
+    (range.value !== "5" || r.Time >= "18:37:00") &&
+    eventColumns.some(key => r[key].toLowerCase().includes(search))
+  );
+  const selected = filtered.includes(picked) ? picked : filtered[0];
+  get("count").textContent = filtered.length + " of 6 events · Newest first";
+  get("empty").hidden = Boolean(selected);
+  get("track").replaceChildren();
+  get("events").replaceChildren();
+  filtered.forEach(row => {
+    const jump = item("button","","jump");
+    jump.append(item("i",""),row.Time,item("small",row.Source==="Web application" ? "Web app" : row.Source));
+    jump.setAttribute("aria-label",row.Time+" "+row.Event);
+    jump.title = row.Event;
+    const entry = item("button","","event");
+    entry.append(item("time",row.Time),item("span",row.Source,"source"),item("strong",row.Event),badge(row.State));
+    for (const b of [jump,entry]) {
+      b.setAttribute("aria-pressed",row === selected);
+      b.dataset.id = row.id;
+      b.onclick = () => {
+        picked = row;
+        render();
+        document.querySelector("." + b.className + '[data-id="' + row.id + '"]').focus({preventScroll:true});
+        if (b === entry && matchMedia("(max-width:930px)").matches) {
+          get("title").focus({preventScroll:true});
+          get("title").scrollIntoView({block:"center"});
+        }
+      };
+    }
+    get("track").append(jump);
+    get("events").append(entry);
+  });
+  showDetails(selected);
+  get("live").textContent = get("count").textContent + ". " + (selected ?
+    [selected.Time,selected.Source,selected.Event,selected.State].join(", ") : "No events match.") + " " + comparison(selected);
+}
+let previous;
+get("inspect").onclick = () => {
+  if (inspecting) {
+    query.value = previous;
+  } else {
+    previous = query.value;
+    query.value = sampleEvents[0].raw.Application;
+  }
+  inspecting = !inspecting;
+  render();
+  get("inspect").scrollIntoView({block:"nearest"});
+};
+get("unpin").onclick = () => {
+  pinned = null;
+  render();
+  (get("details").hidden ? query : get("pin")).focus();
+};
+function view(text="", row=null) {
+  inspecting = false;
+  picked = row;
+  query.value = text;
+  range.value = "";
+  render();
+}
+query.oninput = range.onchange = () => { inspecting = false; render(); };
+get("reset").onclick = () => { pinned = null; view(); };
+get("clear").onclick = () => { view(); query.focus(); };
+for (const [id,text,row] of [["export","",sampleEvents[2]],["tasks","Task"],["security","Security"]]) {
+  get(id).onclick = () => {
+    view(text,row);
+    get("track").querySelector('[aria-pressed="true"]').focus();
+    get("track").scrollIntoView({block:"center"});
+  };
+}
+render();
+</script>
+</body>
+</html>

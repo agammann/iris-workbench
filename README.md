@@ -2,6 +2,8 @@
 
 A local management portal for InterSystems IRIS. Inspect applications, follow events, review a change, and verify the result from the instance.
 
+**[Inspect the event timeline](https://project-demos.alx21.chatgpt.site/iris-workbench/)** · [Demo source](https://github.com/agammann/iris-workbench/blob/main/docs/try-it.html)
+
 [View the six-event sample](docs/sample.md) without installing Workbench or connecting to IRIS.
 
 Run the Node backend on your own computer to connect to IRIS. A static preview build shows the fictional design sample; it cannot accept IRIS credentials, connect to your instance or perform live management operations.
