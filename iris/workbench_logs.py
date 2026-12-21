@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import zlib
 
 WINDOW = 262144
 MAX_LINES = 200
@@ -36,6 +37,8 @@ def sources(root, console=""):
             raise ValueError("Log configuration must contain at most 16 sources")
         ids = {r["id"] for r in result} | {"audit", "journal", "tasks"}
         for entry in extra:
+            if not isinstance(entry, dict):
+                raise ValueError("Each configured log source must be an object")
             sid, label, filename = entry.get("id"), entry.get("label"), entry.get("path")
             if not isinstance(sid, str) or not re.fullmatch(r"[a-z][a-z0-9-]{0,39}", sid) or sid in ids:
                 raise ValueError("Invalid or duplicate configured source ID")
@@ -147,11 +150,14 @@ def read_log(root, sid, filename="", cursor="", console=""):
             stream.seek(offset - 1)
             if stream.read(1) != b"\n":
                 boundary = raw.find(b"\n")
-                if boundary < 0:
+                if boundary < 0 or boundary + 1 == len(raw):
                     return {"source": sid, "file": filename, "lines": [], "available": True,
                             "nextCursor": encode_cursor(offset, stamp), "note": "An oversized line was omitted. Load older events to continue."}
                 offset += boundary + 1
                 raw = raw[boundary + 1:]
+        # A cursor inside an oversized line leaves a partial prefix on this page.
+        if before < info.st_size and not raw.endswith(b"\n"):
+            raw = raw[:raw.rfind(b"\n") + 1]
         chunks = raw.splitlines(keepends=True)
         chosen = chunks[-MAX_LINES:]
         first = offset + sum(len(x) for x in chunks[:-MAX_LINES])
@@ -165,6 +171,8 @@ def read_log(root, sid, filename="", cursor="", console=""):
 def dispatch(root, action, sid="messages", filename="", cursor="", console=""):
     try:
         return catalogue(root, console) if action == "catalogue" else read_log(root, sid, filename, cursor, console)
+    except (EOFError, zlib.error, gzip.BadGzipFile):
+        return {"error": "The compressed log is incomplete or invalid."}
     except (OSError, ValueError, TypeError) as exc:
         # Paths and exception details can contain operator configuration; return actionable categories only.
         if isinstance(exc, ValueError):

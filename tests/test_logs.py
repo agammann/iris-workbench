@@ -75,6 +75,27 @@ class LogTests(unittest.TestCase):
         self.assertEqual(page["lines"], [])
         self.assertTrue(page["nextCursor"])
 
+    def test_oversized_line_does_not_stall_or_leak_fragments(self):
+        size = logs.WINDOW + 1
+        for length, tail in ((size, b""), (size, b"\n"), (size, b"\nnew\n"), (2 * logs.WINDOW - 3, b"\n")):
+            (self.root / "messages.log").write_bytes(b"old\n" + b"x" * length + tail)
+            lines, cursor = [], ""
+            for _ in range(4):
+                page = logs.read_log(self.root, "messages", cursor=cursor)
+                lines.extend(page["lines"])
+                cursor = page["nextCursor"]
+                if not cursor:
+                    break
+            self.assertIsNone(cursor)
+            self.assertEqual(lines, ["new", "old"] if b"new" in tail else ["old"])
+
+    def test_incomplete_archive_and_invalid_source_return_errors(self):
+        name = "messages.log.1.gz"
+        (self.root / name).write_bytes(gzip.compress(b"entry\n")[:-4])
+        self.assertIn("error", logs.dispatch(self.root, "read", "messages", name))
+        (self.root / "workbench-logs.json").write_text("[null]")
+        self.assertIn("error", logs.dispatch(self.root, "catalogue"))
+
     def test_symlink_is_not_catalogued(self):
         target = self.root / "private.txt"
         target.write_text("private")
