@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.12
+
+- Skip oversized log lines without stalling or showing fragments on older pages.
+- Report invalid log source entries and incomplete or corrupt gzip archives.
+
 ## 1.0.11
 
 - Search only the visible Time, Source, Event and State values in the fictional Logs timeline.

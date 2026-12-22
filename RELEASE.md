@@ -1,3 +1,9 @@
+# Release 1.0.12
+
+The [v1.0.12 source archive](https://github.com/agammann/iris-workbench/releases/tag/v1.0.12) lets you page back past oversized log lines without seeing fragments. The log reader reports malformed source entries and damaged gzip archives.
+
+## Historical 1.0.11 delivery
+
 # Release 1.0.11
 
 The [v1.0.11 source archive](https://github.com/agammann/iris-workbench/releases/tag/v1.0.11) limits fictional Logs searches to visible timeline values. If the API specification is missing, the server CLI prints the command to fetch it. The editor keeps fields declared alongside `allOf` and resolves each component once. The Community image and API specification pins are unchanged.
