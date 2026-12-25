@@ -20,7 +20,7 @@ if (
 )
   throw Error("Invalid container name or port");
 const image =
-  "containers.intersystems.com/intersystems/iris-community@sha256:b319834f1f48b57e664e6add6c0495a8d03d1a07857b18173daed0d7d2bd794d";
+  "containers.intersystems.com/intersystems/iris-community@sha256:a23d14ee0ef96d630135caef73f73fdeb402ea8a772b38a94d92a772a22944f8";
 const run = (args, input) => {
   const r = spawnSync("docker", args, { input, encoding: "utf8" });
   if (r.error) throw Error("Could not start Docker: " + r.error.message);
