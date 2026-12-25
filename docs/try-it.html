@@ -115,6 +115,12 @@ footer a { color:#e4e8ed }
  .event .source { grid-column:1; grid-row:2 }
  .event .badge { grid-column:2 }
 }
+.guide { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 18px; padding:14px 18px; margin:0 0 18px; background:var(--surface); border:1px solid #8c713f; border-radius:9px }
+.guide h2 { font-size:19px; color:var(--amber) }
+.guide p { color:var(--muted); margin-top:3px }
+.guide .actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+.guide .start { background:var(--amber); color:var(--bg); border-color:var(--amber); font-weight:600 }
+.guide .start:hover { background:#ffd08c }
 </style>
 </head>
 <body>
@@ -143,6 +149,10 @@ footer a { color:#e4e8ed }
       <button id="reset">Reset</button>
     </div>
   </div>
+  <section class="guide" aria-labelledby="guideTitle">
+    <div><h2 id="guideTitle">Start here</h2><p>Inspect the most recent disabled-application event. Return to the timeline to filter or pin other events.</p></div>
+    <div class="actions"><button class="start" id="startGuide">Inspect disabled application</button><a href="#managementPractice">Practice a simulated change</a></div>
+  </section>
   <nav aria-label="Jump to event">
     <div class="line"><strong>Event timeline</strong><small id="count"></small></div>
     <div id="track"></div>
@@ -176,7 +186,7 @@ footer a { color:#e4e8ed }
     <button id="tasks">Both tasks</button>
     <button id="security">Security events</button>
   </div>
-  <section class="scope" aria-label="Practice management change" style="display:block">
+  <section class="scope" id="managementPractice" aria-label="Practice management change" style="display:block">
     <h2>Practice a management change</h2><p>Fictional application /api/orders. This exercise does not query or change an IRIS instance.</p>
     <p id="changeBefore">Before: Disabled · requests cannot reach it.</p>
     <label><input type="checkbox" id="approveChange"> Approve enabling the fictional application</label>
@@ -363,6 +373,11 @@ function view(text="", row=null) {
   range.value = "";
   render();
 }
+get("startGuide").onclick = () => {
+  view("", sampleEvents[0]);
+  get("inspect").click();
+  get("title").focus();
+};
 query.oninput = range.onchange = () => { inspecting = false; render(); };
 let changeApplied = false;
 get('approveChange').onchange = () => { get('applyChange').disabled = changeApplied || !get('approveChange').checked; };
