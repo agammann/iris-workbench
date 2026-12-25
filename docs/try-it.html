@@ -176,6 +176,14 @@ footer a { color:#e4e8ed }
     <button id="tasks">Both tasks</button>
     <button id="security">Security events</button>
   </div>
+  <section class="scope" aria-label="Practice management change" style="display:block">
+    <h2>Practice a management change</h2><p>Fictional application /api/orders. This exercise does not query or change an IRIS instance.</p>
+    <p id="changeBefore">Before: Disabled · requests cannot reach it.</p>
+    <label><input type="checkbox" id="approveChange"> Approve enabling the fictional application</label>
+    <button id="applyChange" disabled>Apply simulated change</button>
+    <button id="verifyChange" disabled>Verify simulated read-back</button>
+    <p id="changeAfter" role="status">No change applied.</p>
+  </section>
   <footer>
     <span>Pin one event and select another to compare times. No live reads or changes.</span>
     <a href="https://github.com/agammann/iris-workbench/blob/b3931e4e122cd3e6dab7adad2be8f4aca6adaede/docs/sample.md">Six-event sample</a>
@@ -356,7 +364,24 @@ function view(text="", row=null) {
   render();
 }
 query.oninput = range.onchange = () => { inspecting = false; render(); };
-get("reset").onclick = () => { pinned = null; view(); };
+let changeApplied = false;
+get('approveChange').onchange = () => { get('applyChange').disabled = changeApplied || !get('approveChange').checked; };
+get('applyChange').onclick = () => {
+  if (!get('approveChange').checked || changeApplied) return;
+  changeApplied = true;
+  get('applyChange').disabled = get('approveChange').disabled = true;
+  get('verifyChange').disabled = false;
+  get('changeAfter').textContent = 'After: simulated change applied · read-back not yet checked.';
+};
+get('verifyChange').onclick = () => {
+  if (!changeApplied) return;
+  get('changeAfter').textContent = 'After: Enabled · simulated read-back matches the approved change (Disabled → Enabled).';
+};
+get("reset").onclick = () => {
+  changeApplied=false; get('approveChange').checked=false; get('approveChange').disabled=false;
+  get('applyChange').disabled=get('verifyChange').disabled=true; get('changeAfter').textContent='No change applied.';
+  pinned = null; view();
+};
 get("clear").onclick = () => { view(); query.focus(); };
 for (const [id,text,row] of [["export","",sampleEvents[2]],["tasks","Task"],["security","Security"]]) {
   get(id).onclick = () => {
