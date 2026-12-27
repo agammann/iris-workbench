@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.13
+
+- Practice a simulated management change and read back the result.
+
 ## 1.0.12
 
 - Skip oversized log lines without stalling or showing fragments on older pages.

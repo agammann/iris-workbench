@@ -1,6 +1,6 @@
-# Release 1.0.12
+# Release 1.0.13
 
-The [v1.0.12 source archive](https://github.com/agammann/iris-workbench/releases/tag/v1.0.12) lets you page back past oversized log lines without seeing fragments. The log reader reports malformed source entries and damaged gzip archives.
+The [v1.0.13 source archive](https://github.com/agammann/iris-workbench/releases/tag/v1.0.13) lets you page back past oversized log lines without seeing fragments. The log reader reports malformed source entries and damaged gzip archives.
 
 ## Historical 1.0.11 delivery
 
